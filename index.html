@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cricket Score Keeper</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: white; margin: 0; padding: 15px; }
+    .card { background: #1e2937; border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+    .player-row { background: #334155; padding: 14px 16px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .score-big { font-size: 5rem; font-weight: 900; line-height: 1; }
+    button { cursor: pointer; border: none; border-radius: 12px; font-weight: bold; }
+    .add-btn { background: #fcd34d; color: black; padding: 12px 24px; }
+    .score-btn { background: #22c55e; color: white; width: 55px; height: 55px; font-size: 1.6rem; }
+    input, select { background: #334155; border: none; padding: 14px; border-radius: 12px; color: white; width: 100%; }
+  </style>
+</head>
+<body>
+
+  <div style="max-width: 680px; margin: 0 auto;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+      <h1 style="color:#fcd34d; margin:0;">Cricket Score Keeper</h1>
+      <button onclick="resetMatch()" style="background:#ef4444; color:white; padding:10px 20px;">New Match</button>
+    </div>
+
+    <!-- Team 1 - Batting -->
+    <div class="card">
+      <input id="team1Name" value="Team 1" 
+             style="font-size:1.6rem; font-weight:bold; background:transparent; border:none; color:#fcd34d; width:100%; margin-bottom:12px;" 
+             onchange="updateTeamNames()">
+      <h3 style="color:#fcd34d; margin-bottom:12px;">Batting Players</h3>
+      <div id="battingList"></div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <input id="newBatsman" placeholder="Add batsman name" style="flex:1;">
+        <button onclick="addBatsman()" class="add-btn">Add</button>
+      </div>
+    </div>
+
+    <!-- Team 2 - Bowling -->
+    <div class="card">
+      <input id="team2Name" value="Team 2" 
+             style="font-size:1.6rem; font-weight:bold; background:transparent; border:none; color:#fcd34d; width:100%; margin-bottom:12px;" 
+             onchange="updateTeamNames()">
+      <h3 style="color:#fcd34d; margin-bottom:12px;">Bowling Players</h3>
+      <div id="bowlingList"></div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <input id="newBowler" placeholder="Add bowler name" style="flex:1;">
+        <button onclick="addBowler()" class="add-btn">Add</button>
+      </div>
+    </div>
+
+    <!-- Live Score -->
+    <div class="card" style="text-align:center;">
+      <div id="liveTeamName" style="font-size:1.7rem; font-weight:bold; color:#fcd34d;">Team 1</div>
+      <div style="display:flex; justify-content:center; align-items:center; gap:30px; margin:20px 0;">
+        <span id="scoreDisplay" class="score-big" style="color:#fcd34d;">0</span>
+        <span style="font-size:3.8rem; color:#64748b;">/</span>
+        <span id="wicketsDisplay" class="score-big" style="color:#ef4444;">0</span>
+      </div>
+      <div>Overs: <span id="oversDisplay">0.0</span> | RR: <span id="crrDisplay">0.00</span></div>
+    </div>
+
+    <!-- Current Players -->
+    <div class="card">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+        <div>
+          <label style="color:#94a3b8; display:block; margin-bottom:6px;">On Strike</label>
+          <select id="onStrike"></select>
+        </div>
+        <div>
+          <label style="color:#94a3b8; display:block; margin-bottom:6px;">Non-Strike</label>
+          <select id="nonStrike"></select>
+        </div>
+      </div>
+      <div>
+        <label style="color:#94a3b8; display:block; margin-bottom:6px;">Current Bowler</label>
+        <select id="currentBowler"></select>
+      </div>
+    </div>
+
+    <!-- Scoring Buttons -->
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:20px 0;">
+      <button onclick="addRuns(1)" class="score-btn">1</button>
+      <button onclick="addRuns(2)" class="score-btn">2</button>
+      <button onclick="addRuns(3)" class="score-btn">3</button>
+      <button onclick="addRuns(4)" class="score-btn">4</button>
+      <button onclick="addRuns(6)" class="score-btn" style="background:#eab308;">6</button>
+      <button onclick="addRuns(0)" class="score-btn" style="background:#64748b;">0</button>
+      <button onclick="addExtra()" class="score-btn" style="background:#8b5cf6;">Wide</button>
+      <button onclick="addExtra()" class="score-btn" style="background:#8b5cf6;">NB</button>
+    </div>
+
+    <div style="display:flex; gap:12px;">
+      <button onclick="addWicket()" style="flex:1; background:#ef4444; color:white; padding:16px; border-radius:12px;">WICKET</button>
+      <button onclick="endInnings()" style="flex:1; background:#f59e0b; color:white; padding:16px; border-radius:12px;">End Innings</button>
+    </div>
+
+    <!-- Scoreboard -->
+    <div class="card">
+      <h3 style="color:#fcd34d; margin-bottom:12px;">Scoreboard</h3>
+      <table style="width:100%; border-collapse:collapse;">
+        <thead>
+          <tr style="color:#fcd34d;">
+            <th style="text-align:left;">Batsman</th>
+            <th style="text-align:center;">Runs</th>
+            <th style="text-align:center;">Balls</th>
+          </tr>
+        </thead>
+        <tbody id="scoreboardBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    let team1Name = "Team 1";
+    let battingPlayers = [];
+    let bowlingPlayers = [];
+    let score = 0;
+    let wickets = 0;
+    let overs = 0;
+    let balls = 0;
+
+    function addBatsman() {
+      const name = document.getElementById("newBatsman").value.trim();
+      if (!name) return alert("Enter batsman name");
+      battingPlayers.push({ id: Date.now(), name: name, runs: 0, balls: 0, out: false });
+      document.getElementById("newBatsman").value = "";
+      renderAll();
+    }
+
+    function addBowler() {
+      const name = document.getElementById("newBowler").value.trim();
+      if (!name) return alert("Enter bowler name");
+      bowlingPlayers.push({ id: Date.now(), name: name, overs: 0, runs: 0, wickets: 0 });
+      document.getElementById("newBowler").value = "";
+      renderAll();
+    }
+
+    function editBatsman(id) {
+      const player = battingPlayers.find(p => p.id === id);
+      if (!player) return;
+      const newName = prompt("Edit batsman name:", player.name);
+      if (newName && newName.trim()) {
+        player.name = newName.trim();
+        renderAll();
+      }
+    }
+
+    function deleteBatsman(id) {
+      if (confirm("Delete this batsman?")) {
+        battingPlayers = battingPlayers.filter(p => p.id !== id);
+        renderAll();
+      }
+    }
+
+    function renderBattingList() {
+      const container = document.getElementById("battingList");
+      container.innerHTML = battingPlayers.map(p => `
+        <div class="player-row">
+          <span onclick="editBatsman(${p.id})" style="cursor:pointer;">${p.name}</span>
+          <div style="display:flex; align-items:center; gap:15px;">
+            <span style="color:#fcd34d; font-weight:bold;">${p.runs}(${p.balls})</span>
+            <span onclick="deleteBatsman(${p.id})" style="color:#ef4444; cursor:pointer; font-size:1.4rem;">🗑</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBowlingList() {
+      const container = document.getElementById("bowlingList");
+      container.innerHTML = bowlingPlayers.map(p => `
+        <div class="player-row">
+          <span>${p.name}</span>
+          <span style="color:#94a3b8;">${p.overs}o • ${p.wickets}w</span>
+        </div>
+      `).join('');
+    }
+
+    function renderScoreboard() {
+      const tbody = document.getElementById("scoreboardBody");
+      tbody.innerHTML = battingPlayers.map(p => `
+        <tr>
+          <td onclick="editBatsman(${p.id})" style="cursor:pointer;">${p.name}</td>
+          <td style="text-align:center; color:#fcd34d; font-weight:bold;">${p.runs}</td>
+          <td style="text-align:center;">${p.balls}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDropdowns() {
+      const activeBat = battingPlayers.filter(p => !p.out);
+      const batOptions = activeBat.map(p => `<option>${p.name}</option>`).join('');
+      const bowlOptions = bowlingPlayers.map(p => `<option>${p.name}</option>`).join('');
+
+      document.getElementById("onStrike").innerHTML = batOptions;
+      document.getElementById("nonStrike").innerHTML = batOptions;
+      document.getElementById("currentBowler").innerHTML = bowlOptions || '<option>No bowlers added</option>';
+    }
+
+    function updateScoreDisplay() {
+      document.getElementById("liveTeamName").textContent = team1Name;
+      document.getElementById("scoreDisplay").textContent = score;
+      document.getElementById("wicketsDisplay").textContent = wickets;
+      document.getElementById("oversDisplay").textContent = `${overs}.${balls}`;
+      const crr = (overs + balls/6) > 0 ? (score / (overs + balls/6)).toFixed(2) : "0.00";
+      document.getElementById("crrDisplay").textContent = crr;
+    }
+
+    function renderAll() {
+      renderBattingList();
+      renderBowlingList();
+      renderScoreboard();
+      renderDropdowns();
+      updateScoreDisplay();
+    }
+
+    function addRuns(runs) {
+      score += runs;
+      balls++;
+      if (balls === 6) {
+        overs++;
+        balls = 0;
+      }
+
+      // Add runs to the selected On Strike batsman
+      const strikerName = document.getElementById("onStrike").value;
+      const striker = battingPlayers.find(p => p.name === strikerName && !p.out);
+      if (striker) {
+        striker.runs += runs;
+        striker.balls++;
+      }
+
+      renderAll();
+    }
+
+    function addExtra() {
+      score += 1;
+      renderAll();
+    }
+
+    function addWicket() {
+      if (wickets >= 10) return alert("All out!");
+      wickets++;
+      balls++;
+      if (balls === 6) { overs++; balls = 0; }
+      renderAll();
+    }
+
+    function endInnings() {
+      if (confirm(`End innings for ${team1Name}?\n\nScore: ${score}/${wickets} (${overs}.${balls} overs)`)) {
+        alert("Innings ended! You can now start the second innings.");
+      }
+    }
+
+    function updateTeamNames() {
+      team1Name = document.getElementById("team1Name").value || "Team 1";
+      renderAll();
+    }
+
+    function resetMatch() {
+      if (confirm("Start new match?")) location.reload();
+    }
+
+    // Start with empty lists
+    window.onload = () => {
+      battingPlayers = [];
+      bowlingPlayers = [];
+      renderAll();
+    };
+  </script>
+</body>
+</html>
